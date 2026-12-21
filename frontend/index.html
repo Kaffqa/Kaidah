@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kaidah - Pre-audit Klaim BPJS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+
+  <!-- ===== HEADER ===== -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="wordmark">
+        <span class="wordmark-title">Kaidah</span>
+        <span class="wordmark-sub">Pre-audit klaim BPJS (data sintetis)</span>
+      </div>
+      <nav role="tablist" class="view-tabs" aria-label="Tampilan">
+        <button type="button" role="tab" id="tab-audit" aria-selected="true"
+                class="tab-btn tab-btn--active" aria-controls="panel-audit">
+          Audit Berkas
+        </button>
+        <button type="button" role="tab" id="tab-rules" aria-selected="false"
+                class="tab-btn" aria-controls="panel-rules">
+          Aturan Aktif <span class="rules-count-badge" id="rulesCountBadge" hidden></span>
+        </button>
+        <button type="button" role="tab" id="tab-panduan" aria-selected="false"
+                class="tab-btn" aria-controls="panel-panduan">
+          Panduan
+        </button>
+      </nav>
+      <button type="button" class="theme-toggle" id="themeToggle"
+              aria-pressed="false" aria-label="Aktifkan mode gelap">
+        <span class="theme-toggle-label">Mode Gelap</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="main-content">
+
+    <!-- ===== VIEW 1: AUDIT BERKAS ===== -->
+    <section id="panel-audit" role="tabpanel" aria-labelledby="tab-audit">
+
+      <!-- Compact 2-row intake bar -->
+      <div class="intake-bar" aria-label="Muat berkas klaim">
+
+        <!-- Row 1: file uploads + audit button -->
+        <div class="intake-row-1">
+          <div class="intake-uploads">
+            <input type="file" id="claimFile" accept=".json,.csv" class="sr-only">
+            <label for="claimFile" class="upload-btn" tabindex="0">
+              <span class="upload-icon" aria-hidden="true">+</span>
+              <span class="upload-label-text">File Klaim (JSON/CSV)</span>
+              <span class="upload-filename" id="claimFilename">Belum dipilih</span>
+            </label>
+
+            <input type="file" id="resumeFile" accept=".pdf,.txt" class="sr-only">
+            <label for="resumeFile" class="upload-btn" tabindex="0">
+              <span class="upload-icon" aria-hidden="true">+</span>
+              <span class="upload-label-text">Resume Medis (PDF/TXT)</span>
+              <span class="upload-filename" id="resumeFilename">Belum dipilih</span>
+            </label>
+          </div>
+
+          <button type="button" id="btnAudit" class="btn-primary">Jalankan Pre-Audit</button>
+        </div>
+
+        <!-- Row 2: synthetic case loaders -->
+        <div class="intake-row-2" role="group" aria-label="Kasus sintetis">
+          <span class="intake-or">Atau uji data sintetis:</span>
+          <button type="button" class="btn-case" id="btn-case-1"
+                  aria-pressed="false" data-case="1">Kasus 1: Bersih</button>
+          <button type="button" class="btn-case" id="btn-case-2"
+                  aria-pressed="false" data-case="2">Kasus 2: Risiko Tinggi</button>
+          <button type="button" class="btn-case" id="btn-case-3"
+                  aria-pressed="false" data-case="3">Kasus 3: Bukti Kurang</button>
+        </div>
+
+      </div>
+
+      <!-- Error state -->
+      <div id="errorBanner" class="error-banner" hidden aria-live="assertive" role="alert">
+        <strong>Kesalahan:</strong> <span id="errorMsg"></span>
+      </div>
+
+      <!-- Loading state -->
+      <div id="loadingState" class="loading-state" hidden aria-live="polite">
+        <span class="loading-spinner" aria-hidden="true"></span>
+        <span id="loadingMsg">Menyamarkan PII lokal dan menjalankan 5 kategori aturan...</span>
+      </div>
+
+      <!-- Empty state with Cara Pakai guide -->
+      <div id="emptyState" class="empty-state">
+        <div class="empty-state-intro">
+          <h2 class="empty-state-heading">Belum ada berkas yang diaudit</h2>
+          <p class="empty-state-hint">Unggah file klaim JSON dan resume medis di atas, atau pilih salah satu kasus sintetis lalu klik <strong>Jalankan Pre-Audit</strong>.</p>
+        </div>
+        <div class="empty-guide">
+          <div class="empty-guide-col">
+            <h3 class="guide-heading">Langkah Penggunaan</h3>
+            <ol class="guide-steps">
+              <li><span>Pilih file klaim (JSON) dan resume medis (TXT/PDF), atau klik salah satu kasus sintetis di atas.</span></li>
+              <li><span>Klik "Jalankan Pre-Audit". Identitas sensitif (nama, NIK, No. BPJS, No. RM, telepon, alamat) disamarkan lokal sebelum keluar ke AI.</span></li>
+              <li><span>Tinjau setiap temuan beserta kode aturan, kutipan bukti asli, dan draf pertanyaan DPJP jika ada.</span></li>
+              <li><span>Klik Approve/Reject pada setiap temuan (tambahkan catatan bila perlu), lalu klik "Export Laporan JSON".</span></li>
+            </ol>
+          </div>
+          <div class="empty-guide-col">
+            <h3 class="guide-heading">Arsitektur Singkat</h3>
+            <ul class="guide-arch-list">
+              <li>
+                <span class="guide-arch-label">Pra-proses</span>
+                <span>PII scrubber lokal (<span class="mono">backend/pii_scrubber.py</span>)</span>
+              </li>
+              <li>
+                <span class="guide-arch-label">Aturan pasti</span>
+                <span>Rule engine Python deterministik, tidak mengubah kode ICD secara otomatis</span>
+              </li>
+              <li>
+                <span class="guide-arch-label">Bukti klinis</span>
+                <span>IBM Langflow flow Kaidah_Clinical_Evidence. Bila offline, otomatis ke Mode Deterministik Lokal.</span>
+              </li>
+              <li>
+                <span class="guide-arch-label">Pembaruan aturan</span>
+                <span>PDF Berita Acara ke Langflow MCP (Kaidah_Regulation_RAG) ke IBM Bob, menghasilkan modul <span class="mono">ba_*.py</span> + pytest berstatus <span class="mono review-needs">needs_review</span></span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Two-column workbench (shown after first audit) -->
+      <div id="workbench" class="workbench" hidden>
+
+        <!-- Left sticky column -->
+        <aside class="workbench-sidebar" aria-label="Ringkasan klaim">
+
+          <div class="sidebar-card" id="claimSnapshot">
+            <h2 class="sidebar-heading">Ringkasan Klaim</h2>
+            <dl class="snapshot-dl" id="snapshotDl"></dl>
+          </div>
+
+          <div class="sidebar-card" id="piiCard">
+            <h2 class="sidebar-heading">Perlindungan PII</h2>
+            <p class="pii-stat"><span id="piiCount" class="pii-count-num">0</span> field disamarkan</p>
+            <ul class="pii-token-list" id="piiTokenList"></ul>
+            <details class="pii-detail-toggle">
+              <summary class="pii-detail-summary">Pratinjau teks resume</summary>
+              <pre class="pii-masked-pre" id="piiMaskedPre"></pre>
+            </details>
+          </div>
+
+        </aside>
+
+        <!-- Right main column -->
+        <div class="workbench-main">
+
+          <div class="verdict-strip" id="verdictStrip" aria-live="polite">
+            <span class="verdict-badge" id="verdictBadge"></span>
+            <span class="verdict-claim-id mono" id="verdictClaimId"></span>
+            <div class="verdict-meta">
+              <span class="mode-badge" id="verdictMode"></span>
+              <span class="latency-badge mono" id="verdictLatency"></span>
+              <span class="progress-badge" id="verdictProgress"></span>
+            </div>
+            <button type="button" id="btnExport" class="btn-secondary">Export Laporan JSON</button>
+          </div>
+
+          <div class="filter-bar" role="group" aria-label="Filter temuan" id="filterBar">
+            <button type="button" class="btn-filter btn-filter--active" aria-pressed="true" data-filter="all">
+              Semua <span class="filter-count" id="fc-all">0</span>
+            </button>
+            <button type="button" class="btn-filter" aria-pressed="false" data-filter="HIGH">
+              HIGH <span class="filter-count" id="fc-high">0</span>
+            </button>
+            <button type="button" class="btn-filter" aria-pressed="false" data-filter="MEDIUM">
+              MEDIUM <span class="filter-count" id="fc-med">0</span>
+            </button>
+            <button type="button" class="btn-filter" aria-pressed="false" data-filter="pending">
+              Belum Diputuskan <span class="filter-count" id="fc-pending">0</span>
+            </button>
+          </div>
+
+          <div id="findingsContainer" class="findings-container" aria-label="Daftar temuan audit"></div>
+
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ===== VIEW 2: ATURAN AKTIF ===== -->
+    <section id="panel-rules" role="tabpanel" aria-labelledby="tab-rules" hidden>
+      <div class="rules-panel-header">
+        <h2 class="section-heading">Aturan Aktif</h2>
+        <p class="rules-desc">Mesin audit memuat modul aturan berikut saat startup. Aturan berlabel <span class="mono review-needs">needs_review</span> dihasilkan oleh IBM Bob melalui Langflow MCP dan belum dikonfirmasi oleh pengulas manusia.</p>
+        <p class="rules-desc rules-desc--code-note">Alur Rule-as-Code: regulasi PDF masuk ke Langflow RAG, lalu IBM Bob (MCP Client) mengompilasi spesifikasi aturan menjadi modul Python yang diuji dengan pytest sebelum aktif.</p>
+      </div>
+      <div id="rulesContainer" class="rules-table-wrapper">
+        <p class="loading-inline">Memuat daftar aturan...</p>
+      </div>
+    </section>
+
+    <!-- ===== VIEW 3: PANDUAN ===== -->
+    <section id="panel-panduan" role="tabpanel" aria-labelledby="tab-panduan" hidden>
+      <div class="panduan-panel">
+
+        <!-- Section A: Format input & kasus sintetis -->
+        <div class="panduan-section">
+          <h2 class="panduan-section-heading">Format Input dan Tiga Kasus Sintetis</h2>
+          <p class="panduan-desc">Input utama adalah file JSON klaim dan teks resume medis (TXT atau PDF). Semua data demo yang tersedia adalah data sintetis, bukan data pasien asli.</p>
+          <div class="table-scroll">
+            <table class="case-table">
+              <thead>
+                <tr>
+                  <th>Kasus</th>
+                  <th>Profil Singkat</th>
+                  <th>Risiko Diharapkan</th>
+                  <th>Temuan Utama</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="mono">case_01_clean</span></td>
+                  <td>Gastroenteritis akut (A09), rawat inap 3 hari, lampiran lengkap, tidak ada kunjungan ulang</td>
+                  <td><span class="severity-badge severity-badge--LOW severity-badge--inline">LOW</span></td>
+                  <td>Tidak ada temuan deterministik</td>
+                </tr>
+                <tr>
+                  <td><span class="mono">case_02_deterministic_high</span></td>
+                  <td>Pneumonia J18.9 pada pasien laki-laki dengan kode sekunder O80 (hanya berlaku perempuan), readmisi 3 hari, foto thorax tidak dilampirkan</td>
+                  <td><span class="severity-badge severity-badge--HIGH severity-badge--inline">HIGH</span></td>
+                  <td>READM-001, ICD-GEN-003, ATTACH-001a</td>
+                </tr>
+                <tr>
+                  <td><span class="mono">case_03_evidence_gap</span></td>
+                  <td>Pneumonia J18.9, resume hanya menyebut "obs febris H3, susp. BP" tanpa konfirmasi radiologi/lab, prosedur fisioterapi 93.39 tanpa protokol rehab</td>
+                  <td><span class="severity-badge severity-badge--HIGH severity-badge--inline">HIGH</span></td>
+                  <td>ATTACH-001a, BA-REHAB-001 (needs_review)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Section B: Arti label dan status -->
+        <div class="panduan-section">
+          <h2 class="panduan-section-heading">Arti Status dan Label</h2>
+          <ul class="glossary-list">
+            <li>
+              <span class="glossary-term">Langflow Live</span>
+              <span class="glossary-def">Langflow berhasil dipanggil dan mengembalikan hasil ekstraksi bukti klinis dari flow Kaidah_Clinical_Evidence. Temuan berlabel <span class="mono source-label source-label--ai source-label--inline">Ekstraksi Langflow</span> berasal dari sini.</span>
+            </li>
+            <li>
+              <span class="glossary-term">Mode Deterministik Lokal</span>
+              <span class="glossary-def">Langflow tidak dapat dijangkau atau tidak dikonfigurasi. Mesin audit berjalan hanya dengan modul aturan Python. Mode ini diaktifkan otomatis tanpa intervensi pengguna.</span>
+            </li>
+            <li>
+              <span class="glossary-term">HIGH / MEDIUM / LOW</span>
+              <span class="glossary-def">Tingkat risiko per temuan dan keseluruhan klaim. HIGH berarti ada konflik kode atau lampiran wajib yang hilang. MEDIUM berarti ada kekhawatiran yang perlu dikonfirmasi. LOW berarti tidak ada temuan yang melanggar aturan aktif.</span>
+            </li>
+            <li>
+              <span class="glossary-term">needs_review</span>
+              <span class="glossary-def">Aturan dihasilkan oleh IBM Bob melalui Langflow MCP dan belum diverifikasi secara manual. Label <span class="mono source-label source-label--rac source-label--inline">Rule-as-Code: needs_review</span> ditampilkan pada setiap temuan dari aturan tersebut.</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Section C: Living Rule-as-Code -->
+        <div class="panduan-section">
+          <h2 class="panduan-section-heading">Integrasi Living Rule-as-Code</h2>
+          <p class="panduan-desc">Alur lengkap dari regulasi ke kode yang dapat diuji:</p>
+          <ol class="arch-steps">
+            <li>
+              <span class="arch-step-num">1.</span>
+              <span>PDF Berita Acara Kesepakatan diunggah ke Langflow. Flow <span class="mono">Kaidah_Regulation_RAG</span> mengekstrak <span class="mono">rule_spec</span> JSON beserta kutipan halaman.</span>
+            </li>
+            <li>
+              <span class="arch-step-num">2.</span>
+              <span>IBM Bob (MCP Client) memvalidasi 9 field wajib <span class="mono">rule_spec</span> (rule_id, title, regulation_ref, page_quote, applies_to, condition_summary, required_attachments, severity, review_status). Field yang tidak ada dalam respons tidak dikarang.</span>
+            </li>
+            <li>
+              <span class="arch-step-num">3.</span>
+              <span>IBM Bob membuat modul <span class="mono">backend/rules/ba_*.py</span> dengan antarmuka <span class="mono">evaluate(claim, evidence)</span> dan <span class="mono">REVIEW_STATUS = "needs_review"</span>.</span>
+            </li>
+            <li>
+              <span class="arch-step-num">4.</span>
+              <span>IBM Bob membuat minimal dua unit test (<span class="mono">tests/test_ba_*.py</span>) dan menjalankan pytest. Modul hanya aktif setelah semua test hijau.</span>
+            </li>
+            <li>
+              <span class="arch-step-num">5.</span>
+              <span>Rule engine (<span class="mono">backend/rule_engine.py</span>) menemukan modul <span class="mono">ba_*.py</span> secara otomatis saat startup tanpa perubahan pada mesin itu sendiri.</span>
+            </li>
+          </ol>
+        </div>
+
+        <!-- Section D: Keterbatasan -->
+        <div class="panduan-section">
+          <h2 class="panduan-section-heading">Catatan Keterbatasan</h2>
+          <ul class="limits-list">
+            <li>Seluruh demo menggunakan data sintetis dengan NIK dimulai <span class="mono">320100000000...</span> dan nama rekayasa. Tidak ada data pasien asli yang diproses.</li>
+            <li>Sistem ini tidak menggantikan grouper resmi INA-CBGs atau iDRG dan tidak menghasilkan tarif klaim.</li>
+            <li>Keputusan akhir (Approve/Reject) tetap di tangan koder casemix. Sistem hanya memberikan rekomendasi berbasis aturan.</li>
+            <li>Aturan berlabel <span class="mono review-needs">needs_review</span> belum diverifikasi oleh pengulas regulasi dan harus dikonfirmasi sebelum digunakan dalam proses audit produksi.</li>
+            <li>Langflow RAG menggunakan kutipan dari contoh dokumen sintetis (Demo PDF v1.0), bukan regulasi BPJS resmi yang diterbitkan.</li>
+          </ul>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
