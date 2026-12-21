@@ -1,0 +1,21 @@
+{
+  "claim_id": "CLM-2026-0003",
+  "hospital_label": "RS Harapan Demo (Synthetic)",
+  "patient_pseudo_id": "PT-DEMO-103",
+  "patient_name": "Wati Rahayu",
+  "nik": "3201000000000033",
+  "bpjs_number": "0001000000033",
+  "medical_record_no": "RM-001003",
+  "phone": "081200000033",
+  "address": "Jl. Contoh No. 3, Jakarta",
+  "age_years": 54,
+  "gender": "F",
+  "encounter_type": "INPATIENT",
+  "admission_date": "2026-12-05",
+  "discharge_date": "2026-12-10",
+  "previous_discharge_date": null,
+  "primary_icd10": "J18.9",
+  "secondary_icd10": ["E11.9"],
+  "procedures_icd9": ["93.39"],
+  "attachments": ["resume_medis.pdf"]
+}

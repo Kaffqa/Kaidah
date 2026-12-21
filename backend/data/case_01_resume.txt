@@ -1,0 +1,19 @@
+RESUME MEDIS (Sintetis)
+Pasien: [DATA SINTETIS]
+No RM: [DATA SINTETIS]
+Tanggal MRS: 10 Desember 2026 | KRS: 13 Desember 2026
+
+Keluhan Utama: Diare cair lebih dari 10x/hari disertai mual dan muntah sejak 2 hari sebelum masuk rumah sakit.
+
+Pemeriksaan Fisik:
+Keadaan umum lemah, turgor kulit menurun, abdomen supel, bising usus meningkat.
+
+Pemeriksaan Penunjang:
+Feses rutin: eritrosit (-), leukosit (+), parasit (-). Darah rutin dalam batas normal.
+
+Diagnosis Kerja: Gastroenteritis akut (GEA) tidak spesifik.
+Kode ICD-10: A09
+
+Tatalaksana: Rehidrasi IV, koreksi elektrolit, diet lunak.
+Kondisi Pulang: Membaik, toleransi oral baik.
+DPJP: dr. Contoh Sintetis, Sp.PD

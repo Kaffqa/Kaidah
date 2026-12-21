@@ -1,0 +1,21 @@
+{
+  "claim_id": "CLM-2026-0001",
+  "hospital_label": "RS Harapan Demo (Synthetic)",
+  "patient_pseudo_id": "PT-DEMO-101",
+  "patient_name": "Sari Dewi",
+  "nik": "3201000000000011",
+  "bpjs_number": "0001000000011",
+  "medical_record_no": "RM-001001",
+  "phone": "081200000011",
+  "address": "Jl. Contoh No. 1, Bogor",
+  "age_years": 42,
+  "gender": "F",
+  "encounter_type": "INPATIENT",
+  "admission_date": "2026-12-10",
+  "discharge_date": "2026-12-13",
+  "previous_discharge_date": null,
+  "primary_icd10": "A09",
+  "secondary_icd10": [],
+  "procedures_icd9": [],
+  "attachments": ["resume_medis.pdf"]
+}

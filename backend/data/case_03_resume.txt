@@ -1,0 +1,17 @@
+RESUME MEDIS (Sintetis)
+Pasien: [DATA SINTETIS]
+No RM: [DATA SINTETIS]
+Tanggal MRS: 5 Desember 2026 | KRS: 10 Desember 2026
+
+Keluhan Utama: Demam dan sesak napas.
+
+Pemeriksaan Fisik:
+Keadaan umum sedang. Suhu 38.2 C.
+
+Assesmen awal: obs febris H3, susp. BP.
+Belum ada hasil foto thorax maupun nilai leukosit yang dicatat pada resume ini.
+
+Tatalaksana: Antibiotik oral, fisioterapi.
+Prosedur: Rehabilitasi medik fisioterapi (93.39).
+Kondisi Pulang: Stabil.
+DPJP: dr. Contoh Sintetis, Sp.PD

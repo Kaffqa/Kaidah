@@ -1,0 +1,120 @@
+{
+  "icd10": {
+    "J18.9": {
+      "description": "Pneumonia, unspecified organism",
+      "gender_restriction": null,
+      "age_restriction": null,
+      "required_attachments": ["hasil_thorax.pdf"],
+      "excludes": [],
+      "notes": "Requires thorax X-ray or lab (leukocyte) evidence in clinical documentation."
+    },
+    "J06.9": {
+      "description": "Acute upper respiratory infection, unspecified (ISPA)",
+      "gender_restriction": null,
+      "age_restriction": null,
+      "required_attachments": [],
+      "excludes": [],
+      "notes": ""
+    },
+    "A09": {
+      "description": "Gastroenteritis and colitis of infectious and unspecified origin (GEA)",
+      "gender_restriction": null,
+      "age_restriction": null,
+      "required_attachments": [],
+      "excludes": [],
+      "notes": ""
+    },
+    "E11.9": {
+      "description": "Type 2 diabetes mellitus without complications (DM tipe 2)",
+      "gender_restriction": null,
+      "age_restriction": null,
+      "required_attachments": [],
+      "excludes": [],
+      "notes": ""
+    },
+    "I10": {
+      "description": "Essential (primary) hypertension (HT)",
+      "gender_restriction": null,
+      "age_restriction": null,
+      "required_attachments": [],
+      "excludes": [],
+      "notes": ""
+    },
+    "O80": {
+      "description": "Encounter for full-term uncomplicated delivery",
+      "gender_restriction": "F",
+      "age_restriction": {"min_years": 10, "max_years": 55},
+      "required_attachments": ["partograf.pdf"],
+      "excludes": [],
+      "notes": "Female patients only. Flags on male patients."
+    },
+    "O82": {
+      "description": "Encounter for cesarean delivery (SC)",
+      "gender_restriction": "F",
+      "age_restriction": {"min_years": 10, "max_years": 55},
+      "required_attachments": ["laporan_operasi.pdf", "informed_consent.pdf"],
+      "excludes": [],
+      "notes": "Female patients only."
+    },
+    "K35.2": {
+      "description": "Acute appendicitis with generalized peritonitis",
+      "gender_restriction": null,
+      "age_restriction": null,
+      "required_attachments": ["laporan_operasi.pdf"],
+      "excludes": [],
+      "notes": ""
+    },
+    "Z51.5": {
+      "description": "Encounter for palliative care",
+      "gender_restriction": null,
+      "age_restriction": null,
+      "required_attachments": [],
+      "excludes": ["O80", "O82"],
+      "notes": "Should not appear alongside active delivery codes."
+    }
+  },
+  "icd9cm": {
+    "87.44": {
+      "description": "Routine chest X-ray",
+      "gender_restriction": null,
+      "age_restriction": null,
+      "required_attachments": [],
+      "notes": ""
+    },
+    "93.39": {
+      "description": "Other physical therapy (medical rehabilitation)",
+      "gender_restriction": null,
+      "age_restriction": null,
+      "required_attachments": ["protokol_rehab.pdf"],
+      "notes": "Requires rehabilitation protocol and reassessment sheet per Berita Acara."
+    },
+    "93.11": {
+      "description": "Passive exercise not elsewhere classified",
+      "gender_restriction": null,
+      "age_restriction": null,
+      "required_attachments": ["protokol_rehab.pdf"],
+      "notes": "Requires rehabilitation protocol per Berita Acara."
+    },
+    "74.1": {
+      "description": "Low cervical cesarean section",
+      "gender_restriction": "F",
+      "age_restriction": null,
+      "required_attachments": ["laporan_operasi.pdf"],
+      "notes": "Female patients only."
+    }
+  },
+  "mutual_exclusions": [
+    {
+      "pair": ["J18.9", "J06.9"],
+      "reason": "Pneumonia (J18.9) and upper respiratory infection (J06.9) should not be coded together as primary diagnosis; J18.9 is the more specific code."
+    },
+    {
+      "pair": ["O80", "O82"],
+      "reason": "Normal delivery (O80) and cesarean delivery (O82) are mutually exclusive."
+    },
+    {
+      "pair": ["Z51.5", "O80"],
+      "reason": "Palliative care code should not appear alongside active delivery codes."
+    }
+  ]
+}

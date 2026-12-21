@@ -1,0 +1,21 @@
+{
+  "claim_id": "CLM-2026-0002",
+  "hospital_label": "RS Harapan Demo (Synthetic)",
+  "patient_pseudo_id": "PT-DEMO-102",
+  "patient_name": "Budi Santoso",
+  "nik": "3201000000000022",
+  "bpjs_number": "0001000000022",
+  "medical_record_no": "RM-001002",
+  "phone": "081200000022",
+  "address": "Jl. Contoh No. 2, Bandung",
+  "age_years": 58,
+  "gender": "M",
+  "encounter_type": "INPATIENT",
+  "admission_date": "2026-12-01",
+  "discharge_date": "2026-12-04",
+  "previous_discharge_date": "2026-11-28",
+  "primary_icd10": "J18.9",
+  "secondary_icd10": ["O80"],
+  "procedures_icd9": ["87.44"],
+  "attachments": ["resume_medis.pdf"]
+}

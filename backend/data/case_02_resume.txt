@@ -1,0 +1,22 @@
+RESUME MEDIS (Sintetis)
+Pasien: [DATA SINTETIS]
+No RM: [DATA SINTETIS]
+Tanggal MRS: 1 Desember 2026 | KRS: 4 Desember 2026
+
+Keluhan Utama: Sesak napas dan batuk produktif 3 hari sebelum MRS.
+
+Riwayat Penyakit Sekarang:
+Pasien rawat inap sebelumnya tanggal 28 November 2026 dengan diagnosis yang sama.
+
+Pemeriksaan Fisik:
+Keadaan umum sedang, suhu 38.5 C, pernapasan 26x/mnt, ronki basah kasar +/+.
+
+Pemeriksaan Penunjang:
+Belum dilakukan foto thorax pada episode ini.
+
+Diagnosis Kerja: Pneumonia komuniti.
+Kode ICD-10: J18.9
+Kode sekunder: O80 (tercatat karena kesalahan entri koding)
+
+Tatalaksana: Antibiotik IV, fisioterapi dada.
+DPJP: dr. Contoh Sintetis, Sp.P

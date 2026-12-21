@@ -1,0 +1,2 @@
+claim_id,patient_name,nik,bpjs_number,medical_record_no,phone,address,age_years,gender,encounter_type,admission_date,discharge_date,previous_discharge_date,primary_icd10,secondary_icd10,procedures_icd9,attachments
+CLM-CSV-001,Sari Demo,3201000000000099,0001000000099,RM-CSV-001,081200000099,Jl. Demo No. 1 Bogor,45,F,INPATIENT,2026-12-01,2026-12-05,,J18.9,E11.9;I10,87.44,resume_medis.pdf;hasil_thorax.pdf
